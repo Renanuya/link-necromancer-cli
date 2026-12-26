@@ -196,6 +196,14 @@ describe("formatPretty", () => {
       expect(formatPretty([f], plain)).toContain("Not judged: the site answered with a bot challenge page.");
     });
 
+    it.each([401, 405])("explains a skipped HTTP %i response", (httpStatus) => {
+      const f = finding("unknown", "skipped", "https://example.org/login", { evidence: { httpStatus } });
+      for (const out of [formatPretty([f], plain), formatCheck(f, [], plain)]) {
+        expect(out).toContain(`The site answered HTTP ${httpStatus}`);
+        expect(out).not.toContain("Not checked");
+      }
+    });
+
     it("sanitizes the destination", () => {
       const f = finding("wanderer", "permanent-redirect", "https://site.example/old", {
         evidence: redirected(one, `https://site.example/new${ESC}[31m\u202e`),
