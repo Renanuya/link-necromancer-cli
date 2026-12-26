@@ -336,13 +336,15 @@ export function describeNow(f: PrettyFinding): string {
       parts.push("The secure (TLS) connection failed.");
       break;
     case "skipped":
-      parts.push(
-        e.ssrfRejected
-          ? "Not checked: the address is private or reserved."
-          : e.httpStatus === 200
-            ? "Not judged: the site answered with a bot challenge page."
-            : "Not checked: not an http(s) link, a reserved name, or ignored by the config.",
-      );
+      if (e.ssrfRejected) {
+        parts.push("Not checked: the address is private or reserved.");
+      } else if (e.httpStatus === 200) {
+        parts.push("Not judged: the site answered with a bot challenge page.");
+      } else if (e.httpStatus !== undefined) {
+        parts.push(`The site answered HTTP ${e.httpStatus}, which does not show whether the page exists.`);
+      } else {
+        parts.push("Not checked: not an http(s) link, a reserved name, or ignored by the config.");
+      }
       break;
   }
   if (e.archiveHistory === "never-captured") parts.push(NO_HISTORY_SENTENCE);
